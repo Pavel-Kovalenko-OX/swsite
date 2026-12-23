@@ -1,12 +1,13 @@
 // MODE is set by server.py (--worker):
-//   cache    page loads are answered from the cache, like a precached app shell
+//   cache    page loads and the app's own files are answered from the cache, like a precached app shell
 //   network  page loads are fetched by the worker
 //   token    page loads are left alone; API calls get the auth token, which only the worker has
 //   ignore   no request is touched
-const CACHE = 'depot-v1';
+const CACHE = 'depot-v2';
+const FILES = ['/app.js', '/app.css'];
 self.addEventListener('install', (e) => {
   self.skipWaiting();
-  if (MODE === 'cache') e.waitUntil(caches.open(CACHE).then((c) => c.add('/index-shell')));
+  if (MODE === 'cache') e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['/index-shell', ...FILES])));
 });
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 
@@ -30,6 +31,8 @@ self.addEventListener('fetch', (e) => {
   if (e.request.mode === 'navigate' && !isApi) {
     if (MODE === 'cache') e.respondWith(caches.match('/index-shell').then((r) => r || fetch(e.request)));
     if (MODE === 'network') e.respondWith(fetch(e.request));
+  } else if (MODE === 'cache' && FILES.includes(pathname)) {
+    e.respondWith(caches.match(pathname).then((r) => r || fetch(e.request)));
   } else if (MODE === 'token' && isApi && e.request.method === 'GET' && !['/api/config', '/api/session'].includes(pathname)) {
     e.respondWith(withToken(e.request));
   }

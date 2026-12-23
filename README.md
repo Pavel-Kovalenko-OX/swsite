@@ -18,7 +18,7 @@ python3 -I server.py --worker token     # another worker, see below
 
 | `--worker` | Page loads | API calls |
 |---|---|---|
-| `cache` (default) | answered by the worker from its cache | untouched |
+| `cache` (default) | answered by the worker from its cache, and so are `app.js` and `app.css` | untouched |
 | `network` | answered by the worker with its own fetch | untouched |
 | `token` | untouched | the worker adds the auth token; **without the worker they get 401** |
 | `ignore` | untouched | untouched |
