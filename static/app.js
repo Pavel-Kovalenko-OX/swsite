@@ -15,12 +15,16 @@ const el = (tag, props = {}, ...children) => {
   return e;
 };
 
-// Wait until the worker controls the page: from here on it answers every page load.
 async function startWorker() {
   const { worker } = await (await fetch('/api/config')).json();
-  if (worker === 'none' || !navigator.serviceWorker) return;
-  await navigator.serviceWorker.register('/sw.js');
-  if (navigator.serviceWorker.controller) return;
+  if (worker !== 'none' && navigator.serviceWorker) await navigator.serviceWorker.register('/sw.js');
+  return worker !== 'none' && !!navigator.serviceWorker;
+}
+
+// Sign-in leaves the login page only when the worker is in control: from then on it answers every page load.
+// Other pages do not wait for it, because a hard reload is never controlled by a worker.
+async function workerInControl() {
+  if (!(await startWorker()) || navigator.serviceWorker.controller) return;
   await Promise.race([
     new Promise((ok) => navigator.serviceWorker.addEventListener('controllerchange', ok, { once: true })),
     new Promise((ok) => setTimeout(ok, 5000)),
@@ -38,7 +42,9 @@ function login(message = '') {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ username: user.value, password: pass.value }),
     });
-    if (r.ok) location.assign('/dashboard'); else login('Wrong user name or password');
+    if (!r.ok) return login('Wrong user name or password');
+    await workerInControl();
+    location.assign('/dashboard');
   };
   root.replaceChildren(form);
 }
@@ -53,7 +59,7 @@ function table(data) {
 }
 
 async function main() {
-  await startWorker();
+  startWorker();
   const session = await fetch('/api/session');
   if (!session.ok) {
     if (location.pathname !== '/login') history.replaceState(null, '', '/login');
