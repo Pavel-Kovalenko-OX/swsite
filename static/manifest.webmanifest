@@ -1,0 +1,2 @@
+{"name": "Depot", "short_name": "Depot", "start_url": "/", "display": "standalone", "theme_color": "#17324d", "background_color": "#f3f5f7",
+ "icons": [{"src": "/icon.svg", "sizes": "any", "type": "image/svg+xml"}]}
