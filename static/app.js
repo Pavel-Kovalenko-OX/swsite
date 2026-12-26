@@ -8,6 +8,17 @@ const SCREENS = {
   '/reports/monthly': ['Monthly report', '/api/reports/monthly'],
   '/settings/profile': ['Profile', '/api/settings/profile'],
 };
+// Saved views on the dashboard. The links are written the way many apps write them, with raw quotes, spaces, angle brackets
+// and non-ASCII letters in the query; Chrome percent-encodes those when it loads the page. A view is found by its decoded query.
+const VIEWS = [
+  ['New orders', '/orders', '?filters=%7B"status"%3A%5B"new"%5D%7D', '/api/views/double-quotes'],
+  ['Paid orders', '/orders', "?status='paid'", '/api/views/single-quotes'],
+  ['Part 1', '/stock', '?name=Part 1', '/api/views/space'],
+  ['In stock', '/stock', '?quantity=<10>', '/api/views/angle-brackets'],
+  ['Zoë\'s team', '/team', '?lead=Zoë', '/api/views/non-ascii'],
+];
+const savedView = () => VIEWS.find(([, path, query]) => path === location.pathname
+  && decodeURIComponent(query) === decodeURIComponent(location.search));
 const root = document.getElementById('root');
 const el = (tag, props = {}, ...children) => {
   const e = Object.assign(document.createElement(tag), props);
@@ -68,7 +79,8 @@ async function main() {
   const { user } = await session.json();
   if (location.pathname === '/' || location.pathname === '/login') history.replaceState(null, '', '/dashboard');
   const order = location.pathname.match(/^\/orders\/(\d+)$/);
-  const [title, api] = order ? [`Order ${order[1]}`, `/api/orders/${order[1]}`] : SCREENS[location.pathname] || ['Page not found', null];
+  const view = savedView();
+  const [title, api] = view ? [view[0], view[3]] : order ? [`Order ${order[1]}`, `/api/orders/${order[1]}`] : SCREENS[location.pathname] || ['Page not found', null];
 
   const signOut = el('button', { id: 'logout', type: 'button', textContent: 'Sign out' });
   signOut.onclick = async () => { await fetch('/api/logout', { method: 'POST' }); location.assign('/login'); };
@@ -77,6 +89,10 @@ async function main() {
     el('nav', {}, ...Object.entries(SCREENS).map(([href, [name]]) => el('a', { href, textContent: name }))),
     el('main', {}, el('header', {}, el('h1', { textContent: title }), el('span', { textContent: `Signed in as ${user}` }), signOut), content),
   );
+  if (location.pathname === '/dashboard') {
+    content.after(el('h2', { textContent: 'Saved views' }),
+      el('ul', {}, ...VIEWS.map(([name, path, query]) => el('li', {}, el('a', { href: path + query, textContent: name })))));
+  }
   if (!api) return;
   const r = await fetch(api);
   content.replaceChildren(r.ok ? table(await r.json()) : el('p', { className: 'error', textContent: `Error ${r.status}` }));

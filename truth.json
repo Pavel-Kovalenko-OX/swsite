@@ -2,5 +2,6 @@
   "pages": ["/dashboard", "/orders", "/stock", "/team", "/deliveries", "/reports/monthly", "/settings/profile",
             "/orders/1", "/orders/2", "/orders/3", "/orders/4", "/orders/5", "/orders/6", "/orders/7", "/orders/8"],
   "api": ["/api/dashboard", "/api/orders", "/api/stock", "/api/team", "/api/deliveries", "/api/reports/monthly", "/api/settings/profile",
-          "/api/orders/1", "/api/orders/2", "/api/orders/3", "/api/orders/4", "/api/orders/5", "/api/orders/6", "/api/orders/7", "/api/orders/8"]
+          "/api/orders/1", "/api/orders/2", "/api/orders/3", "/api/orders/4", "/api/orders/5", "/api/orders/6", "/api/orders/7", "/api/orders/8"],
+  "views": ["/orders?filters={\"status\":[\"new\"]}", "/orders?status='paid'", "/stock?name=Part 1", "/stock?quantity=<10>", "/team?lead=Zoë"]
 }

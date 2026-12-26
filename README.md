@@ -33,6 +33,9 @@ marked `Secure`. Set `SWSITE_USER` and `SWSITE_PASSWORD` for any instance that o
 ## What is in it
 
 - `/login`: the sign-in form. After it, a menu with seven screens; `/orders` links to eight order pages.
+- The dashboard lists five saved views: links with raw quotes, spaces, angle brackets or a non-ASCII letter in the query, as in
+  `/orders?filters=%7B"status"%3A%5B"new"%5D%7D`. Chrome percent-encodes those, so a crawler that compares the URL it asked for
+  with the URL Chrome requested as text loses the page.
 - Every URL serves the same shell. Each screen calls one API endpoint of its own, so an endpoint is reached only by
   opening its screen.
 - `requests.log` (`--log`): one JSON line per request that reached the server, with `Sec-Fetch-Mode` and whether the
@@ -40,7 +43,7 @@ marked `Secure`. Set `SWSITE_USER` and `SWSITE_PASSWORD` for any instance that o
 
 ## Score a crawl
 
-`truth.json` lists the 15 pages and the 15 API endpoints behind them.
+`truth.json` lists the 15 pages, the 15 API endpoints behind them and the five saved views.
 
 ```bash
 # Chrome with remote debugging, signed in to the app in one tab

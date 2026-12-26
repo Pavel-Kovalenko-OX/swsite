@@ -33,6 +33,15 @@ API = {
     "/api/reports/monthly": {"month": "2026-12", "revenue": 12345},
     "/api/settings/profile": {"name": "Demo user", "language": "en"},
 }
+# Saved views: links whose query has characters that Chrome sends percent-encoded. Each view has an API endpoint of its own.
+VIEWS = {
+    "/api/views/double-quotes": [o for o in ORDERS if o["status"] == "new"],
+    "/api/views/single-quotes": [o for o in ORDERS if o["status"] == "paid"],
+    "/api/views/space": [s for s in STOCK if s["name"] == "Part 1"],
+    "/api/views/angle-brackets": [s for s in STOCK if s["quantity"] > 10],
+    "/api/views/non-ascii": [t for t in TEAM if t["name"] == "Ada"],
+}
+API.update(VIEWS)
 STATIC = {
     "/app.js": ("app.js", "application/javascript"),
     "/app.css": ("app.css", "text/css"),
